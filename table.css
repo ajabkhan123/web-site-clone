@@ -1,0 +1,36 @@
+*{
+    margin: 0%;
+    padding: 0%;
+}
+.work {
+    display: flex;
+    /* align-items: center;
+    text-align: center;
+    justify-items: center; */
+    justify-content: center;
+}
+.work img{
+    height: 250px;
+    width: 200px;
+    padding: 50px;
+    display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: center;
+    border-radius: 100px;
+    gap: 100px;
+    place-items: center;
+}
+table{
+    width: 80%;
+    align-items: center;
+    margin: 20px auto;
+    border-collapse: collapse;
+    
+}
+th, td{
+    border: 2px solid pink;
+    padding: 30px;
+    border: 2px solid red;
+    text-align: center;
+}

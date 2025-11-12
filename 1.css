@@ -1,0 +1,30 @@
+div{
+    background-color: chartreuse;
+    height: 100px;
+    width: auto;
+}
+h1{
+    text-align: center;
+}
+a{
+    text-align: center;
+}
+li{
+    text-align: center;
+    gap: 100px;
+}
+.ajab{
+    height: 100px;
+    width: 100px;
+}
+img{
+    height: 100px;
+    width: 100px;
+}
+body{
+    background-image: url(Earth.jpeg);
+    background-size: cover;
+}
+h1{
+    color: deeppink;
+}

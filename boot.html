@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    !<style>
+        div {
+            position: relative;
+        }
+    </style>
+    <!-- Ids in the navbar a-href and ids in the content should match-->
+    
+    <div data-bs-spy="scroll" data-bs-target="#navId" data-bs-smooth-scroll="true">
+        
+        <div id="navId">
+            <ul class="nav nav-tabs" role="tablist">
+                
+            </ul>
+        </div>
+        
+    </div>
+    
+    
+    <script>
+        var scrollSpy = new bootstrap.ScrollSpy(document.body, {
+          target: '#navId'
+        })
+    </script>
+</head>
+<body>
+    
+</body>
+</html>

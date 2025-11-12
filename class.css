@@ -1,0 +1,262 @@
+*{
+    margin: 0%;
+    padding: 0%;
+    border: border-box;
+}
+
+.first{
+    height: 90px;
+    width: auto;
+    color: aliceblue;
+    background-color: #D91A3D;
+    display: flex;
+    text-align:right;
+    justify-items: center;
+    justify-content: center;
+    
+
+}
+img{
+    height: 100px;
+    width: auto;
+
+}
+.first ul li{
+    color: white;
+    display: inline;
+    text-decoration: none;
+    display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: space-evenly;
+    gap: 50px;
+  
+
+}
+header {
+    background-color: #D91A3D;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo img {
+    height: 80px;
+    width: auto;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+}
+
+nav ul li {
+    margin: 0 15px;
+}
+
+nav ul li a {
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+}
+.second{
+    height: 200px;
+    width: auto;
+    background-color: #F23DA0;
+    display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: space-evenly;
+}
+.second img{
+    height: 300px;
+}
+.vc_msg{
+    margin-top: 120px;
+}
+.three{
+    height: 100px;
+    width: auto;
+    background-color: cornflowerblue;
+}
+.ph1{
+    height: 300px;
+    width: auto;
+    background-color: #D99923;
+    display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: space-evenly;
+    
+
+}
+.ph2{
+    margin: 0%;
+    height: 300px;
+    width: 1200px;
+    background-color: darkorange;
+    /* display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: space-evenly; */
+    background-image: url(ajab.jpeg);
+    display: flex;
+    text-align: center;
+    background-size: cover;
+    background-position: center;
+    border-radius: 100px;
+}
+.main{
+    display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: space-evenly;
+    
+}
+.crl{
+    margin: 0%;
+    padding: 0%;
+    display: flex;
+    text-align: center;
+    justify-items: center;
+    justify-content: space-evenly;
+    
+
+}
+.cl1{
+    height: 150px;
+    width: 150px;
+    color: aqua;
+    background-color: pink;
+    border-radius: 80px;
+    text-align: center;
+    justify-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    
+}
+.cl2{
+    height: 150px;
+    width: 150px;
+    color: blue;
+    background-color: darkorange;
+    border-radius: 80px;
+}
+.cl3{
+    height: 150px;
+    width: 150px;
+    color: rgb(0, 255, 0);
+    background-color: darkviolet;
+    border-radius: 80px;
+}
+.cl4{
+    height: 150px;
+    width: 150px;
+    color: rgb(186, 23, 88);
+    background-color: gold;
+    border-radius: 80px;
+}
+.Cs1 img{
+    height: 200px;
+    width: 190px;
+    border-radius: 50px;
+    border: 2px solid black;
+    transition: transform 0.3s ease;
+    flex-wrap: wrap;
+}
+.Cs2 img{
+    height: 200px;
+    width: 190px;
+    border-radius: 50px;
+    border: 2px solid black;
+    transition: transform 0.3s ease;
+    flex-wrap: wrap;
+}
+.Cs3 img{
+    height: 200px;
+    width: 190px;
+    border-radius: 50px;
+    border: 2px solid black;
+}
+.Cs4 img{
+    height: 200px;
+    width: 190px;
+    border-radius: 50px;
+    border: 2px solid black;
+
+}
+.Cs1 img:hover {
+    transform: scale(1.05);
+}
+.Cs2 img:hover {
+    transform: scale(1.05);
+}
+.Cs4 img:hover {
+    transform: scale(1.05);
+}
+
+.Cs3 img:hover {
+    transform: scale(1.05);
+}
+footer {
+    background-color: #F2541B;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.social-media a {
+    color: white;
+    margin: 0 10px;
+    font-size: 24px;
+    text-decoration: none;
+}
+.circle-container {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 50px 20px;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+.circle {
+    background-color: #F27507;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+.circle:hover {
+    transform: scale(1.05);
+}
+
+.circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Responsive design */
+@media (max-width: 900px) {
+    .circle-container {
+        gap: 50px;
+    }
+    
+    .circle {
+        width: 150px;
+        height: 150px;
+    }
+}
+
+@media (max-width: 600px) {
+    .circle {
+        width: 120px;
+        height: 120px;
+    }
+}

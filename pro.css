@@ -1,0 +1,116 @@
+*{
+    margin: 0;
+    font-size: Arial;
+    border: border-box;
+}
+.navbar{
+    height: 80px;
+    background-color: #0f1111;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+.nav-logo{
+    height: 55px;
+    width: 100px;
+}
+.logo{
+    background-image: url(download.png);
+    height: 80px;
+    width: 100px;
+    background-size: cover;
+}
+.border{
+    border: 2px solid transparent;
+}
+.border:hover{
+    border: 1.5px solid white;
+}
+/* box2 */
+.add-first{
+    color: #cccccc;
+    font-size: 0.85rem;
+    margin-left:15px ;
+}
+.add-sec{
+    font-size: 1rem;
+    margin-left: 3px;
+}
+.add-icon{
+    display: flex;
+    align-items: center;
+}
+/* box 3 */
+.nav-search{
+    display: flex;
+    justify-content: space-evenly;
+    background-color: pink;
+    width: 500px;
+    height: 40px;
+    border-radius:4px ;
+}
+.search-select{
+    background-color: #f3f3f3;
+    width: 50px;
+    text-align: center;
+    border-top-left-radius:4px ;
+    border-bottom-left-radius:4px ;
+    border: none;
+}
+.search-input{
+    width: 100%;
+    font-size: 1rem;
+    border: none;
+}
+.search-icon{
+    width: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    background-color: #febd68;
+    border-top-right-radius:4px ;
+    border-bottom-right-radius:4px ;
+}
+.slide{
+    margin: 0%;
+    height: 320px;
+    width: auto;
+    display: flex;
+    text-align: center;
+    /* background-image: url(Earth.jpeg); */
+    background-size: cover;
+    background-color: chocolate;
+    display: flex;
+    /* gap: 50px; */
+    justify-content: space-evenly;
+
+}
+h1{
+    background-color: aqua;
+    margin: 0;
+    padding: auto;
+}
+.foot{
+    height: 100px;
+    width: auto;
+    background-color: darkmagenta;
+    color: white;
+}
+a{
+    color: deeppink;
+    display: flex;
+    text-align: center;
+    justify-content: space-evenly;
+}  
+h2{
+    height: 50px;
+    display: flex;
+    text-align: center;
+    justify-content: center;
+}
+.sear{
+    background-color: chocolate;
+    color: #febd68;
+}

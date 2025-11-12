@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Advanced University LMS</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script
+            src="https://unpkg.com/react@18/umd/react.development.js"></script>
+        <script
+            src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+        <script
+            src="https://unpkg.com/react-router-dom@6.4.3/dist/umd/react-router-dom.min.js"></script>
+        <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+        <script
+            src="https://unpkg.com/framer-motion@7.6.1/dist/framer-motion.js"></script>
+        <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .dark {
+      background-color: #1f2937;
+      color: #f9fafb;
+    }
+    .dark .bg-white {
+      background-color: #374151;
+    }
+    .progress-bar {
+      background: linear-gradient(to right, #10b981 var(--progress), #e5e7eb var(--progress));
+    }
+    .dark .progress-bar {
+      background: linear-gradient(to right, #34d399 var(--progress), #4b5563 var(--progress));
+    }
+  </style>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="text/babel">
+    const { createContext, useState, useEffect, useContext } = React;
+    const { BrowserRouter, Routes, Route, Link, useParams, useNavigate } = ReactRouterDOM;
+    const { motion } = window.FramerMotion;
+
+    // User Context for global state
+    const UserContext = createContext();
+
+    // Mock data
+    const coursesData = [
+      { id: 1, title: "Introduction to Computer Science", description: "Learn the basics of programming.", lessons: [
+        { id: 1, title: "Variables and Data Types", content: "Learn about variables..." },
+        { id: 2, title: "Functions", content: "Understand functions..." }
+      ], quizzes: [{ id: 1, question: "What is a variable?", options: ["A", "B", "C"], answer: "A" }], completedLessons: 1 },
+      { id: 2, title: "Advanced Mathematics", description: "Explore calculus and algebra.", lessons: [
+        { id: 1, title: "Derivatives", content: "Introduction to derivatives..." }
+      ], quizzes: [], completedLessons: 0 }
+    ];
+
+    // User Provider
+    const UserProvider = ({ children }) => {
+      const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')) || null);
+      const [darkMode, setDarkMode] = useState(JSON.parse(localStorage.getItem('darkMode')) || false);
+
+      useEffect(() => {
+        localStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('darkMode', JSON.stringify(darkMode));
+        document.body.classList.toggle('dark', darkMode);
+      }, [user, darkMode]);
+
+      return (
+        <UserContext.Provider value={{ user, setUser, darkMode, setDarkMode }}>
+          {children}
+        </UserContext.Provider>
+      );
+    };
+
+    // Sidebar Component
+    const Sidebar = () => {
+      const { darkMode, setDarkMode } = useContext(UserContext);
+      return (
+        <motion.div
+          initial={{ x: -256 }}
+          animate={{ x: 0 }}
+          className="fixed inset-y-0 left-0 w-64 bg-indigo-600 text-white p-4"
+        >
+          <h1 className="text-2xl font-bold mb-6">University LMS</h1>
+          <nav>
+            <ul>
+              <li className="mb-4"><Link to="/" className="block p-2 hover:bg-indigo-700 rounded">Dashboard</Link></li>
+              <li className="mb-4"><Link to="/courses" className="block p-2 hover:bg-indigo-700 rounded">Courses</Link></li>
+              <li className="mb-4"><Link to="/assignments" className="block p-2 hover:bg-indigo-700 rounded">Assignments</Link></li>
+              <li className="mb-4"><Link to="/forum" className="block p-2 hover:bg-indigo-700 rounded">Forum</Link></li>
+              <li className="mb-4"><Link to="/progress" className="block p-2 hover:bg-indigo-700 rounded">Progress</Link></li>
+            </ul>
+          </nav>
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="mt-4 p-2 bg-indigo-800 rounded hover:bg-indigo-900 w-full"
+          >
+            Toggle {darkMode ? 'Light' : 'Dark'} Mode
+          </button>
+        </motion.div>
+      );
+    };
+
+    // Login Component
+    const Login = () => {
+      const { setUser } = useContext(UserContext);
+      const navigate = useNavigate();
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        setUser({ email, name: email.split('@')[0] });
+        navigate('/');
+      };
+
+      return (
+        <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-800">
+          <form onSubmit={handleLogin} className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-lg w-96">
+            <h2 className="text-2xl font-bold mb-4">Login</h2>
+            <div className="mb-4">
+              <label className="block text-sm font-medium">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full p-2 border rounded dark:bg-gray-600 dark:text-white"
+                required
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-sm font-medium">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full p-2 border rounded dark:bg-gray-600 dark:text-white"
+                required
+              />
+            </div>
+            <button type="submit" className="w-full p-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
+              Login
+            </button>
+          </form>
+        </div>
+      );
+    };
+
+    // Dashboard Component
+    const Dashboard = () => {
+      const { user, setUser } = useContext(UserContext);
+      return (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="ml-64 p-6"
+        >
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-3xl font-bold">Welcome, {user?.name}</h2>
+            <button
+              onClick={() => setUser(null)}
+              className="p-2 bg-red-600 text-white rounded hover:bg-red-700"
+            >
+              Logout
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+              <h3 className="text-xl font-semibold">Courses Enrolled</h3>
+              <p className="text-2xl">{coursesData.length}</p>
+            </div>
+            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+              <h3 className="text-xl font-semibold">Assignments Due</h3>
+              <p className="text-2xl">2</p>
+            </div>
+            <div className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+              <h3 className="text-xl font-semibold">Forum Posts</h3>
+              <p className="text-2xl">5</p>
+            </div>
+          </div>
+        </motion.div>
+      );
+    };
+
+    // Courses Component
+    const Courses = () => (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="ml-64 p-6"
+      >
+        <h2 className="text-3xl font-bold mb-4">My Courses</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {coursesData.map(course => (
+            <div key={course.id} className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+              <h3 className="text-xl font-semibold">{course.title}</h3>
+              <p>{course.description}</p>
+              <Link to={`/courses/${course.id}`} className="mt-2 inline-block p-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
+                View Course
+              </Link>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    );
+
+    // Course Detail Component
+    const CourseDetail = () => {
+      const { id } = useParams();
+      const course = coursesData.find(c => c.id === parseInt(id));
+      if (!course) return <div className="ml-64 p-6">Course not found</div>;
+
+      return (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="ml-64 p-6"
+        >
+          <h2 className="text-3xl font-bold mb-4">{course.title}</h2>
+          <h3 className="text-xl font-semibold mb-2">Lessons</h3>
+          {course.lessons.map(lesson => (
+            <div key={lesson.id} className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow mb-2">
+              <h4 className="font-semibold">{lesson.title}</h4>
+              <p>{lesson.content}</p>
+            </div>
+          ))}
+          <h3 className="text-xl font-semibold mb-2 mt-4">Quizzes</h3>
+          {course.quizzes.map(quiz => (
+            <div key={quiz.id} className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow mb-2">
+              <p>{quiz.question}</p>
+              <ul>
+                {quiz.options.map((option, i) => (
+                  <li key={i} className="ml-4"><input type="radio" name={`quiz-${quiz.id}`} /> {option}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </motion.div>
+      );
+    };
+
+    // Assignments Component
+    const Assignments = () => {
+      const [assignments, setAssignments] = useState(JSON.parse(localStorage.getItem('assignments')) || []);
+      const [title, setTitle] = useState('');
+      const [file, setFile] = useState(null);
+
+      useEffect(() => {
+        localStorage.setItem('assignments', JSON.stringify(assignments));
+      }, [assignments]);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!title || !file) return alert('Please provide a title and file');
+        const reader = new FileReader();
+        reader.onload = () => {
+          setAssignments([...assignments, { id: Date.now(), title, fileName: file.name, fileData: reader.result }]);
+          setTitle('');
+          setFile(null);
+        };
+        reader.readAsDataURL(file);
+      };
+
+      return (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="ml-64 p-6"
+        >
+          <h2 className="text-3xl font-bold mb-4">Assignments</h2>
+          <div className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+            <h3 className="text-xl font-semibold mb-2">Submit Assignment</h3>
+            <div>
+              <label className="block text-sm font-medium">Assignment Title</label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full p-2 border rounded dark:bg-gray-600 dark:text-white"
+                required
+              />
+            </div>
+            <div className="mb-4">
+              <label className="block text-sm font-medium">Upload File</label>
+              <input
+                type="file"
+                onChange={(e) => setFile(e.target.files[0])}
+                className="w-full p-2 border rounded dark:bg-gray-600 dark:text-white"
+              />
+            </div>
+            <button onClick={handleSubmit} className="p-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
+              Submit
+            </button>
+            <div className="mt-4">
+              {assignments.map(assignment => (
+                <div key={assignment.id} className="border-t pt-2 mt-2">
+                  <p><strong>{assignment.title}</strong></p>
+                  <p>File: {assignment.fileName}</p>
+                  <a href={assignment.fileData} download className="text-indigo-600 hover:underline">Download</a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      );
+    };
+
+    // Forum Component
+    const Forum = () => {
+      const [posts, setPosts] = useState(JSON.parse(localStorage.getItem('forumPosts')) || []);
+      const [comment, setComment] = useState('');
+      const [reply, setReply] = useState('');
+      const [replyTo, setReplyTo] = useState(null);
+
+      useEffect(() => {
+        localStorage.setItem('forumPosts', JSON.stringify(posts));
+      }, [posts]);
+
+      const handlePost = (e) => {
+        e.preventDefault();
+        setPosts([...posts, { id: Date.now(), content: comment, replies: [], timestamp: new Date().toLocaleString() }]);
+        setComment('');
+      };
+
+      const handleReply = (postId) => {
+        if (!reply) return;
+        setPosts(posts.map(post =>
+          post.id === postId ? { ...post, replies: [...post.replies, { id: Date.now(), content: reply, timestamp: new Date().toLocaleString() }] } : post
+        ));
+        setReply('');
+        setReplyTo(null);
+      };
+
+      return (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="ml-64 p-6"
+        >
+          <h2 className="text-3xl font-bold mb-4">Discussion Forum</h2>
+          <div className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+            <h3 className="text-xl font-semibold mb-2">Post a Comment</h3>
+            <div>
+              <label className="block text-sm font-medium">Comment</label>
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                className="w-full p-2 border rounded dark:bg-gray-600 dark:text-white"
+                rows="4"
+                required
+              ></textarea>
+            </div>
+            <button onClick={handlePost} className="p-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
+              Post
+            </button>
+            <div className="mt-4">
+              {posts.map(post => (
+                <div key={post.id} className="border-t pt-2 mt-2">
+                  <p>{post.content}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Posted on: {post.timestamp}</p>
+                  <button
+                    onClick={() => setReplyTo(post.id)}
+                    className="text-indigo-600 hover:underline"
+                  >
+                    Reply
+                  </button>
+                  {replyTo === post.id && (
+                    <div className="mt-2">
+                      <textarea
+                        value={reply}
+                        onChange={(e) => setReply(e.target.value)}
+                        className="w-full p-2 border rounded dark:bg-gray-600 dark:text-white"
+                        rows="2"
+                      ></textarea>
+                      <button
+                        onClick={() => handleReply(post.id)}
+                        className="p-2 bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                      >
+                        Submit Reply
+                      </button>
+                    </div>
+                  )}
+                  {post.replies.map(reply => (
+                    <div key={reply.id} className="ml-4 mt-2 border-l-2 pl-2">
+                      <p>{reply.content}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">Replied on: {reply.timestamp}</p>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      );
+    };
+
+    // Progress Component
+    const Progress = () => (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="ml-64 p-6"
+      >
+        <h2 className="text-3xl font-bold mb-4">Progress Tracker</h2>
+        <div className="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+          <h3 className="text-xl font-semibold mb-2">Course Progress</h3>
+          {coursesData.map(course => {
+            const progress = (course.completedLessons / course.lessons.length) * 100;
+            return (
+              <motion.div
+                key={course.id}
+                className="mb-4"
+                initial={{ scale: 0.8 }}
+                animate={{ scale: 1 }}
+              >
+                <p className="font-semibold">{course.title}</p>
+                <div className="w-full bg-gray-200 dark:bg-gray-600 rounded h-4 progress-bar" style={{ '--progress': `${progress}%` }}></div>
+                <p className="text-sm">{course.completedLessons} of {course.lessons.length} lessons completed ({progress.toFixed(2)}%)</p>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
+    );
+
+    // Main App Component
+    const App = () => {
+      const { user } = useContext(UserContext);
+      return (
+        <BrowserRouter>
+          {user ? (
+            <>
+              <Sidebar />
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/courses" element={<Courses />} />
+                <Route path="/courses/:id" element={<CourseDetail />} />
+                <Route path="/assignments" element={<Assignments />} />
+                <Route path="/forum" element={<Forum />} />
+                <Route path="/progress" element={<Progress />} />
+              </Routes>
+            </>
+          ) : (
+            <Routes>
+              <Route path="*" element={<Login />} />
+            </Routes>
+          )}
+        </BrowserRouter>
+      );
+    };
+
+    // Render App
+    ReactDOM.render(
+      <UserProvider>
+        <App />
+      </UserProvider>,
+      document.getElementById('root')
+    );
+  </script>
+    </body>
+</html>

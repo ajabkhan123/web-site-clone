@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University of Loralai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        header {
+            background-color: #003366;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 80px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        .slideshow-container {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            animation: slideShow 24s infinite;
+        }
+
+        .slide:nth-child(1) { background-color: #f0f0f0; animation-delay: 0s; }
+        .slide:nth-child(2) { background-color: #e0e0e0; animation-delay: 4s; }
+        .slide:nth-child(3) { background-color: #d0d0d0; animation-delay: 8s; }
+        .slide:nth-child(4) { background-color: #c0c0c0; animation-delay: 12s; }
+        .slide:nth-child(5) { background-color: #b0b0b0; animation-delay: 16s; }
+        .slide:nth-child(6) { background-color: #a0a0a0; animation-delay: 20s; }
+
+        @keyframes slideShow {
+            0%, 16.66% { opacity: 1; }
+            33.33%, 100% { opacity: 0; }
+        }
+
+        footer {
+            background-color: #003366;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .social-media a {
+            color: white;
+            margin: 0 10px;
+            font-size: 24px;
+            text-decoration: none;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="download.png" alt="University of Loralai Logo">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="#admission">Admission Form</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="slideshow-container">
+            <div class="slide">
+                <h2>Welcome to University of Loralai</h2>
+                <p>Quality Education for a Better Future</p>
+            </div>
+            <div class="slide">
+                <h2>State-of-the-Art Facilities</h2>
+                <p>Modern classrooms and laboratories</p>
+            </div>
+            <div class="slide">
+                <h2>Expert Faculty</h2>
+                <p>Experienced and qualified teachers</p>
+            </div>
+            <div class="slide">
+                <h2>Research Opportunities</h2>
+                <p>Innovative research programs</p>
+            </div>
+            <div class="slide">
+                <h2>Student Life</h2>
+                <p>Vibrant campus community</p>
+            </div>
+            <div class="slide">
+                <h2>Admissions Open</h2>
+                <p>Apply now for 2024 intake</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="social-media">
+            <a href="https://facebook.com/uniLoralai" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="https://twitter.com/uniLoralai" target="_blank"><i class="fab fa-twitter"></i></a>
+            <a href="https://instagram.com/uniLoralai" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://youtube.com/uniLoralai" target="_blank"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>© 2024 University of Loralai. All rights reserved.</p>
+    </footer>
+</body>
+</html>

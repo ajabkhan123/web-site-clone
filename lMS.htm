@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>University LMS — Prototype (HTML/CSS/JS)</title>
+        <meta name="description"
+            content="A single-file prototype of an advanced university LMS using only HTML/CSS/JS with simulated backend (localStorage)." />
+        <style>
+    /* Minimal, clean styling (no external libs) */
+    :root{--brand:#0b67d0;--muted:#6b7280;--bg:#f7f8fb;--card:#ffffff}
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{margin:0;background:var(--bg);color:#0f172a}
+    header{background:linear-gradient(90deg,var(--brand),#0b84f0);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+    header h1{font-size:18px;margin:0}
+    header .user{display:flex;gap:12px;align-items:center}
+    .container{max-width:1100px;margin:22px auto;padding:12px}
+    .grid{display:grid;gap:16px}
+    .cols-3{grid-template-columns:280px 1fr 320px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(12,24,48,0.06)}
+    .sidebar .nav{display:flex;flex-direction:column;gap:8px}
+    .nav button{background:transparent;border:0;padding:10px;text-align:left;border-radius:8px;cursor:pointer}
+    .nav button.active{background:rgba(11,103,208,0.08);color:var(--brand);font-weight:600}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+    .course-card{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;border:1px solid #eef2ff}
+    .course-card h3{margin:0;font-size:15px}
+    .btn{background:var(--brand);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .secondary{background:transparent;color:var(--brand);border:1px solid rgba(11,103,208,0.12)}
+    .small{padding:6px 8px;font-size:13px}
+    .muted{color:var(--muted);font-size:13px}
+    .list{display:flex;flex-direction:column;gap:8px}
+    .form-row{display:flex;gap:8px;margin-bottom:8px}
+    .input,textarea,select{padding:8px;border-radius:8px;border:1px solid #e6e9ef;flex:1}
+    textarea{min-height:90px}
+    footer{padding:14px;text-align:center;color:var(--muted)}
+    /* responsive */
+    @media (max-width:980px){.cols-3{grid-template-columns:1fr}.container{padding:10px}}
+    /* small helpers */
+    .pill{background:#eef6ff;color:var(--brand);padding:6px 8px;border-radius:999px;font-size:12px}
+    .tag{background:#f3f4f6;color:#111;padding:4px 8px;border-radius:8px;font-size:12px}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:8px;text-align:left;border-bottom:1px solid #f1f5f9}
+    .danger{color:#b91c1c}
+    .ok{color:#059669}
+    pre{background:#0b1220;color:#c7f0ff;padding:10px;border-radius:8px;overflow:auto}
+  </style>
+    </head>
+    <body>
+        <header>
+            <h1>UniLMS Prototype — Advanced Roadmap Demo</h1>
+            <div class="user">
+                <div class="muted" id="serverState">Server: Offline</div>
+                <div id="profile">Not signed</div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="grid cols-3">
+                <!-- Sidebar -->
+                <aside class="sidebar card">
+                    <div
+                        style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+                        <strong>Navigation</strong>
+                        <button class="small secondary" id="btnSign">Sign
+                            In</button>
+                    </div>
+                    <div class="nav" id="nav">
+                        <button data-view="dashboard"
+                            class="active">Dashboard</button>
+                        <button data-view="catalog">Course Catalog</button>
+                        <button data-view="content">Content Authoring</button>
+                        <button data-view="assessments">Assessments</button>
+                        <button data-view="gradebook">Gradebook</button>
+                        <button data-view="analytics">Analytics</button>
+                        <button data-view="admin">Admin Panel</button>
+                    </div>
+                    <hr style="margin:12px 0;opacity:0.6" />
+                    <div>
+                        <div class="muted">Quick actions</div>
+                        <div style="display:flex;gap:8px;margin-top:8px">
+                            <button class="btn small" id="demoSeed">Seed Demo
+                                Data</button>
+                            <button class="secondary small"
+                                id="clearData">Reset</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main -->
+                <main id="main" class="card">
+                    <!-- Views will render here -->
+                    <div id="view"></div>
+                </main>
+
+                <!-- Right column -->
+                <aside class="card">
+                    <div
+                        style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                        <strong>Notifications</strong>
+                        <span class="pill" id="notifCount">0</span>
+                    </div>
+                    <div id="notifications" class="list muted">No notifications
+                        yet.</div>
+                    <hr style="margin:12px 0;opacity:0.6" />
+                    <div>
+                        <strong>System Info</strong>
+                        <div class="muted" id="sysInfo">—</div>
+                    </div>
+                </aside>
+            </div>
+
+            <footer>
+                Prototype LMS — Local demo. Data stored in browser localStorage.
+                Not for production use.
+            </footer>
+        </div>
+
+        <script>
+    /*****************************************************************
+     * UniLMS Prototype — Single-file HTML/CSS/JS
+     * Features included:
+     * - Mock authentication (role: student/instructor/admin)
+     * - Course catalog, enrollment
+     * - Content authoring (create modules/pages)
+     * - Simple quiz engine (MCQ) with auto-grading
+     * - Gradebook with computed grades
+     * - Notifications, demo data seed, reset
+     * - Data persisted in localStorage under key: 'unilms_data'
+     *
+     * How to extend: connect to real backend APIs, replace localStorage
+     * with fetch() calls and secure authentication (OIDC/SAML)
+     *****************************************************************/
+
+    // --- Utilities ---
+    const STORAGE_KEY = 'unilms_data_v1';
+    const now = ()=> new Date().toISOString();
+    const uid = (p='id_')=> p + Math.random().toString(36).slice(2,9);
+
+    // --- Default state ---
+    const defaultState = {
+      users: [
+        {id:'u_admin',name:'Admin User',email:'admin@uni.edu',role:'admin',pwd:'admin123'},
+        {id:'u_instructor',name:'Dr. A',email:'dr.a@uni.edu',role:'instructor',pwd:'inst123'},
+        {id:'u_student',name:'Student One',email:'s1@uni.edu',role:'student',pwd:'stud123'},
+      ],
+      sessions: {},
+      courses: [],
+      enrollments: [],
+      content: [],
+      quizzes: [],
+      submissions: [],
+      notifications: [],
+    };
+
+    // load/save
+    function load(){
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredClone(defaultState);
+      try{ return JSON.parse(raw); }catch(e){ console.error('load err',e); return structuredClone(defaultState); }
+    }
+    function save(state){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); updateUI(state); }
+
+    // app state in memory
+    let state = load();
+    let currentUser = null;
+    let currentView = 'dashboard';
+
+    // --- Demo data seeding ---
+    function seedDemo(){
+      state.courses = [
+        {id:'c_alg',code:'CS101',title:'Intro to Algorithms',instructor:'u_instructor',desc:'Basic algorithms and complexity.'},
+        {id:'c_db',code:'CS201',title:'Databases',instructor:'u_instructor',desc:'Relational models and SQL.'}
+      ];
+      state.content = [
+        {id:uid('ct'),courseId:'c_alg',type:'module',title:'Sorting',body:'Bubble, Selection, QuickSort overview'},
+        {id:uid('ct'),courseId:'c_db',type:'module',title:'Normalization',body:'1NF,2NF,3NF explained'}
+      ];
+      state.quizzes = [
+        {id:'q1',courseId:'c_alg',title:'Sorting MCQ',questions:[
+          {id:uid('q'),type:'mcq',q:'Which is O(n log n)?',opts:['Bubble Sort','QuickSort','Selection Sort','Insertion Sort'],answer:1}
+        ]},
+      ];
+      state.enrollments = [ {userId:'u_student',courseId:'c_alg',role:'student'} ];
+      addNotification('Demo data seeded. Log in as student: stud123  instructor: inst123  admin: admin123');
+      save(state);
+    }
+
+    function resetData(){ if(confirm('Reset all local demo data?')){ localStorage.removeItem(STORAGE_KEY); state = structuredClone(defaultState); currentUser = null; renderView('dashboard'); updateUI(state); }}
+
+    // --- Notifications ---
+    function addNotification(text,meta={}){
+      const n = {id:uid('n'),text,meta,ts:now()}; state.notifications.unshift(n); save(state); }
+
+    // --- Auth ---
+    function signIn(email,password){
+      const u = state.users.find(x=> x.email===email && x.pwd===password);
+      if(!u) return false; currentUser = {...u}; state.sessions[currentUser.id]=now(); addNotification(`Signed in: ${currentUser.name}`); save(state); return true;
+    }
+    function signOut(){ if(currentUser){ addNotification(`${currentUser.name} signed out`); } currentUser=null; save(state); }
+
+    // --- Simple routing / UI helpers ---
+    const nav = document.getElementById('nav');
+    nav.addEventListener('click', (ev)=>{ const b = ev.target.closest('button'); if(!b) return; const view = b.dataset.view; [...nav.querySelectorAll('button')].forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderView(view); });
+
+    document.getElementById('btnSign').addEventListener('click', ()=>{ if(currentUser) { if(confirm('Sign out?')){ signOut(); renderView(currentView);} } else { renderSignIn(); }});
+    document.getElementById('demoSeed').addEventListener('click', ()=>{ seedDemo(); });
+    document.getElementById('clearData').addEventListener('click', ()=>{ resetData(); });
+
+    // update top header / notifications
+    function updateUI(s){ document.getElementById('notifCount').innerText = s.notifications.length; document.getElementById('notifications').innerHTML = s.notifications.slice(0,8).map(n=>`<div><small class="muted">${new Date(n.ts).toLocaleString()}</small><div>${n.text}</div></div>`).join('') || 'No notifications yet.'; document.getElementById('serverState').innerText = 'Server: Local'; document.getElementById('profile').innerHTML = currentUser ? `<strong>${currentUser.name}</strong> <span class="muted">(${currentUser.role})</span>` : 'Not signed'; document.getElementById('sysInfo').innerText = `Courses: ${s.courses.length} • Users: ${s.users.length} • Quizzes: ${s.quizzes.length}`; }
+
+    // --- View renderers ---
+    function renderView(view){ currentView=view; document.getElementById('view').innerHTML=''; switch(view){
+      case 'dashboard': renderDashboard(); break;
+      case 'catalog': renderCatalog(); break;
+      case 'content': renderContentAuthor(); break;
+      case 'assessments': renderAssessments(); break;
+      case 'gradebook': renderGradebook(); break;
+      case 'analytics': renderAnalytics(); break;
+      case 'admin': renderAdmin(); break;
+      default: renderDashboard();
+    } updateUI(state); }
+
+    function renderDashboard(){ const el = document.getElementById('view'); el.innerHTML = `
+      <h2>Dashboard</h2>
+      <div class="muted">Welcome to the UniLMS prototype. Use the side navigation to explore features.</div>
+      <hr />
+      <div style="display:flex;gap:12px;margin-top:12px">
+        <div class="card" style="flex:1">
+          <h3>Your Courses</h3>
+          <div class="list" id="myCourses"></div>
+        </div>
+        <div class="card" style="flex:1">
+          <h3>Quick Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn" id="enrollBtn">Enroll in CS101</button>
+            <button class="secondary" id="takeQuiz">Take Demo Quiz</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+      // populate courses
+      const myCourses = document.getElementById('myCourses');
+      const enrolled = state.enrollments.filter(e=> currentUser && e.userId===currentUser.id).map(e=>state.courses.find(c=>c.id===e.courseId)).filter(Boolean);
+      if(enrolled.length===0) myCourses.innerHTML = '<div class="muted">You are not enrolled in any course.</div>';
+      else myCourses.innerHTML = enrolled.map(c=>`<div class="course-card"><div><h3>${c.title}</h3><div class="muted">${c.code} • Instructor: ${state.users.find(u=>u.id===c.instructor)?.name||'—'}</div></div><div><button class="small" onclick="openCourse('${c.id}')">Open</button></div></div>`).join('');
+
+      document.getElementById('enrollBtn').addEventListener('click', ()=>{ if(!currentUser){ alert('Sign in first (student)'); return;} const course = state.courses[0]; if(!course) return alert('No demo course'); if(state.enrollments.find(e=>e.userId===currentUser.id && e.courseId===course.id)) return alert('Already enrolled'); state.enrollments.push({userId:currentUser.id,courseId:course.id,role:'student'}); addNotification(`${currentUser.name} enrolled in ${course.title}`); save(state); renderView('dashboard'); });
+
+      document.getElementById('takeQuiz').addEventListener('click', ()=>{ const q = state.quizzes[0]; if(!q) return alert('No quiz'); openQuiz(q.id); });
+    }
+
+    window.openCourse = function(id){ renderCoursePage(id); document.querySelector('[data-view="catalog"]').classList.add('active'); }
+
+    function renderCatalog(){ const el = document.getElementById('view'); el.innerHTML = `
+      <h2>Course Catalog</h2>
+      <div class="search"><input id="searchCourse" placeholder="Search courses by title or code" /><button class="btn" id="newCourse">New Course</button></div>
+      <div id="catalogList" class="list"></div>
+    `; document.getElementById('searchCourse').addEventListener('input', ()=>{ drawCatalog(); }); document.getElementById('newCourse').addEventListener('click', ()=>{ renderCreateCourse(); }); drawCatalog(); }
+
+    function drawCatalog(){ const q = (document.getElementById('searchCourse')?.value||'').toLowerCase(); const list = document.getElementById('catalogList'); const items = state.courses.filter(c=> c.title.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)); if(items.length===0) list.innerHTML='<div class="muted">No courses found.</div>';
+      else list.innerHTML = items.map(c=>`<div class="course-card"><div><h3>${c.title}</h3><div class="muted">${c.code}</div></div><div style="display:flex;gap:8px"><button class="small" onclick="renderCoursePage('${c.id}')">Open</button><button class="small secondary" onclick="enrollCourse('${c.id}')">Enroll</button></div></div>`).join(''); }
+
+    window.enrollCourse = function(courseId){ if(!currentUser) return alert('Sign in first'); if(state.enrollments.find(e=>e.userId===currentUser.id && e.courseId===courseId)) return alert('already enrolled'); state.enrollments.push({userId:currentUser.id,courseId,role:'student'}); addNotification(`${currentUser.name} enrolled in ${state.courses.find(c=>c.id===courseId).title}`); save(state); }
+
+    function renderCreateCourse(){ const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Create Course</h2>
+      <div class="form-row"><input id="courseCode" class="input" placeholder="Course code e.g. CS301" /><input id="courseTitle" class="input" placeholder="Course title" /></div>
+      <div><textarea id="courseDesc" placeholder="Course description"></textarea></div>
+      <div style="margin-top:8px"><button class="btn" id="saveCourse">Create</button></div>
+    `; document.getElementById('saveCourse').addEventListener('click', ()=>{ const code=document.getElementById('courseCode').value.trim(); const title=document.getElementById('courseTitle').value.trim(); const desc=document.getElementById('courseDesc').value.trim(); if(!code||!title) return alert('code and title required'); const c={id:uid('c'),code,title,desc,instructor: currentUser? currentUser.id : state.users[1].id }; state.courses.push(c); addNotification(`Course created: ${title}`); save(state); renderView('catalog'); }); }
+
+    function renderCoursePage(courseId){ const course = state.courses.find(c=>c.id===courseId); if(!course) return alert('Course not found'); const el=document.getElementById('view'); const modules = state.content.filter(x=>x.courseId===courseId); el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2>${course.title}</h2><div class="muted">${course.code}</div></div>
+      <div style="display:flex;gap:12px;margin-top:12px">
+        <div style="flex:1">
+          <div class="card"><h3>Modules</h3><div id="moduleList" class="list"></div></div>
+          <div class="card" style="margin-top:12px"><h3>Quizzes</h3><div id="quizList" class="list"></div></div>
+        </div>
+        <div style="width:300px">
+          <div class="card"><h3>Course Info</h3><div class="muted">Instructor: ${state.users.find(u=>u.id===course.instructor)?.name||'—'}</div><div style="margin-top:8px"><button class="secondary" id="addModule">Add Module</button></div></div>
+        </div>
+      </div>
+    `;
+
+      const moduleList = document.getElementById('moduleList'); moduleList.innerHTML = modules.length ? modules.map(m=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><strong>${m.title}</strong><div class="muted">${m.type}</div></div><div><button class="small" onclick="viewModule('${m.id}')">Open</button></div></div>`).join('') : '<div class="muted">No modules</div>';
+      const quizList = document.getElementById('quizList'); const qs = state.quizzes.filter(q=>q.courseId===courseId); quizList.innerHTML = qs.length ? qs.map(q=>`<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${q.title}</strong></div><div><button class="small" onclick="openQuiz('${q.id}')">Take</button></div></div>`).join('') : '<div class="muted">No quizzes</div>';
+
+      document.getElementById('addModule').addEventListener('click', ()=>{ renderAddModule(courseId); });
+    }
+
+    window.viewModule = function(id){ const mod = state.content.find(x=>x.id===id); if(!mod) return alert('Not found'); const el=document.getElementById('view'); el.innerHTML = `<h2>${mod.title}</h2><div class="muted">Module</div><hr /><div>${mod.body}</div><div style="margin-top:12px"><button class="btn" onclick="renderCoursePage('${mod.courseId}')">Back</button></div>`; }
+
+    function renderAddModule(courseId){ const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Add Module</h2>
+      <div class="form-row"><input id="modTitle" class="input" placeholder="Title" /></div>
+      <div><textarea id="modBody" placeholder="Content body (HTML allowed)"></textarea></div>
+      <div style="margin-top:8px"><button class="btn" id="saveMod">Save Module</button> <button class="secondary" id="cancelMod">Cancel</button></div>
+    `; document.getElementById('saveMod').addEventListener('click', ()=>{ const t=document.getElementById('modTitle').value.trim(); const b=document.getElementById('modBody').value.trim(); if(!t) return alert('title required'); state.content.push({id:uid('m'),courseId, type:'module', title:t, body:b, created:now()}); addNotification(`Module added: ${t}`); save(state); renderCoursePage(courseId); }); document.getElementById('cancelMod').addEventListener('click', ()=>renderCoursePage(courseId)); }
+
+    // --- Quizzes ---
+    window.openQuiz = function(qid){ const q = state.quizzes.find(x=>x.id===qid); if(!q) return alert('Quiz not found'); const el=document.getElementById('view'); el.innerHTML = `<h2>${q.title}</h2><form id="quizForm"></form>`; const form = document.getElementById('quizForm'); q.questions.forEach((qs,idx)=>{ if(qs.type==='mcq'){ form.insertAdjacentHTML('beforeend', `<div class="card"><strong>Q${idx+1}.</strong><div style="margin-top:6px">${qs.q}</div><div style="margin-top:8px">${qs.opts.map((o,i)=>`<label style="display:block;margin-bottom:6px"><input type="radio" name="q_${qs.id}" value="${i}" /> ${o}</label>`).join('')}</div></div>`); }}); form.insertAdjacentHTML('beforeend', `<div style="margin-top:8px"><button class="btn" id="submitQuiz">Submit</button></div>`);
+      document.getElementById('submitQuiz').addEventListener('click', (ev)=>{ ev.preventDefault(); // grade
+        let total = q.questions.length; let score=0; const answers = [];
+        q.questions.forEach(qs=>{ const sel = form.querySelector(`[name=q_${qs.id}]:checked`); const val = sel ? Number(sel.value) : null; answers.push({qId:qs.id,selected:val}); if(val!==null && val===qs.answer) score++; });
+        const percent = Math.round(score/total*100);
+        state.submissions.push({id:uid('s'),quizId:q.id,userId:currentUser?currentUser.id:'anon',score, total, percent, ts:now(), answers});
+        addNotification(`${currentUser?currentUser.name:'Guest'} submitted ${q.title} — ${percent}%`);
+        save(state);
+        renderView('gradebook');
+      }); }
+
+    // --- Assessments list / create ---
+    function renderAssessments(){ const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Assessments</h2>
+      <div style="display:flex;gap:12px"><div style="flex:1" class="card"><h3>Quizzes</h3><div id="quizListMain" class="list"></div><div style="margin-top:8px"><button class="btn" id="createQuiz">New Quiz</button></div></div>
+      <div style="width:320px" class="card"><h3>Recent Submissions</h3><div id="recentSubs"></div></div></div>
+    `; drawQuizzes(); document.getElementById('createQuiz').addEventListener('click', ()=>{ renderCreateQuiz(); }); }
+
+    function drawQuizzes(){ const box=document.getElementById('quizListMain'); box.innerHTML = state.quizzes.map(q=>`<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${q.title}</strong><div class="muted">Course: ${state.courses.find(c=>c.id===q.courseId)?.title||'—'}</div></div><div><button class="small" onclick="openQuiz('${q.id}')">Take</button></div></div>`).join('') || '<div class="muted">No quizzes</div>'; document.getElementById('recentSubs').innerHTML = state.submissions.slice(0,6).map(s=>`<div class="muted">${s.userId} • ${s.percent}% • ${new Date(s.ts).toLocaleString()}</div>`).join(''); }
+
+    function renderCreateQuiz(){ const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Create Quiz</h2>
+      <div class="form-row"><input id="quizTitle" class="input" placeholder="Quiz title" /><select id="quizCourse">${state.courses.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select></div>
+      <div id="questions"> <!-- question blocks inserted here --></div>
+      <div style="margin-top:8px"><button class="btn" id="addMCQ">Add MCQ</button> <button class="secondary" id="saveQuiz">Save Quiz</button></div>
+    `;
+    document.getElementById('addMCQ').addEventListener('click', ()=>{ addMCQEditor(); });
+    document.getElementById('saveQuiz').addEventListener('click', ()=>{ const title=document.getElementById('quizTitle').value.trim(); const courseId=document.getElementById('quizCourse').value; if(!title) return alert('Title required'); // collect questions
+      const qs=[]; document.querySelectorAll('.qblock').forEach(block=>{ const qtxt=block.querySelector('.qtext').value; const opts = Array.from(block.querySelectorAll('.opt')).map(i=>i.value); const ans = Number(block.querySelector('.ans').value); qs.push({id:uid('q'),type:'mcq',q:qtxt,opts,answer:ans}); }); state.quizzes.push({id:uid('quiz'),courseId,title,questions:qs}); addNotification(`Quiz created: ${title}`); save(state); renderView('assessments'); });
+
+      // helper to add mcq editor
+      function addMCQEditor(){ const container = document.getElementById('questions'); const id = uid('qb'); const html = `
+        <div class="card qblock"><div style="display:flex;justify-content:space-between"><strong>MCQ</strong><button class="small" onclick="this.closest('.qblock').remove()">Remove</button></div>
+        <div style="margin-top:8px"><input class="input qtext" placeholder="Question text" /></div>
+        <div style="margin-top:8px">${[0,1,2,3].map(i=>`<input class="input opt" placeholder="Option ${i+1}" style="margin-bottom:6px" />`).join('')}</div>
+        <div style="margin-top:6px">Answer index <input class="input ans" value="0" style="width:60px" /></div></div>
+      `; container.insertAdjacentHTML('beforeend', html); }
+
+    }
+
+    // --- Gradebook ---
+    function renderGradebook(){ const el=document.getElementById('view'); const subs = state.submissions.filter(s=> !currentUser || s.userId===currentUser.id || currentUser.role==='admin' || currentUser.role==='instructor'); el.innerHTML = `
+      <h2>Gradebook</h2>
+      <div class="card"><table class="table"><thead><tr><th>Student</th><th>Quiz</th><th>Score</th><th>Date</th></tr></thead><tbody id="gradeRows"></tbody></table></div>
+    `; const rows = document.getElementById('gradeRows'); rows.innerHTML = subs.map(s=>`<tr><td>${state.users.find(u=>u.id===s.userId)?.name||s.userId}</td><td>${state.quizzes.find(q=>q.id===s.quizId)?.title||'—'}</td><td>${s.percent}%</td><td>${new Date(s.ts).toLocaleString()}</td></tr>`).join(''); }
+
+    // --- Analytics (very basic) ---
+    function renderAnalytics(){ const el=document.getElementById('view'); const avg = state.submissions.length ? Math.round(state.submissions.reduce((a,b)=>a+b.percent,0)/state.submissions.length) : 0; el.innerHTML = `
+      <h2>Analytics</h2>
+      <div class="card"><h3>Usage</h3><div class="muted">Courses: ${state.courses.length} • Quizzes: ${state.quizzes.length} • Submissions: ${state.submissions.length}</div></div>
+      <div style="display:flex;gap:12px;margin-top:12px"><div class="card" style="flex:1"><h3>Average Score</h3><div style="font-size:28px">${avg}%</div></div><div class="card" style="width:320px"><h3>Top Notifications</h3><div class="muted">${state.notifications.slice(0,5).map(n=>n.text).join('<br/>') || '—'}</div></div></div>
+    `; }
+
+    // --- Admin panel (user mgmt) ---
+    function renderAdmin(){ if(!currentUser || currentUser.role!=='admin') return document.getElementById('view').innerHTML='<div class="muted">Admin access only</div>'; const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Admin Panel</h2>
+      <div style="display:flex;gap:12px"><div style="flex:1" class="card"><h3>Users</h3><div id="userList" class="list"></div><div style="margin-top:8px"><button class="btn" id="addUser">New User</button></div></div>
+      <div style="width:320px" class="card"><h3>System</h3><div class="muted">LocalStorage Key: ${STORAGE_KEY}</div></div></div>
+    `; drawUsers(); document.getElementById('addUser').addEventListener('click', ()=>{ renderCreateUser(); }); }
+
+    function drawUsers(){ const box=document.getElementById('userList'); box.innerHTML = state.users.map(u=>`<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${u.name}</strong><div class="muted">${u.email} • ${u.role}</div></div><div><button class="small" onclick="editUser('${u.id}')">Edit</button></div></div>`).join(''); }
+
+    window.editUser = function(id){ const u = state.users.find(x=>x.id===id); if(!u) return; const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Edit User</h2>
+      <div class="form-row"><input id="uName" class="input" value="${u.name}" /><input id="uEmail" class="input" value="${u.email}" /></div>
+      <div class="form-row"><select id="uRole"><option ${u.role==='student'?'selected':''} value="student">student</option><option ${u.role==='instructor'?'selected':''} value="instructor">instructor</option><option ${u.role==='admin'?'selected':''} value="admin">admin</option></select><input id="uPwd" class="input" placeholder="Password (leave blank to keep)" /></div>
+      <div style="margin-top:8px"><button class="btn" id="saveUser">Save</button><button class="secondary" id="cancelUser">Cancel</button></div>
+    `; document.getElementById('saveUser').addEventListener('click', ()=>{ u.name=document.getElementById('uName').value; u.email=document.getElementById('uEmail').value; const r=document.getElementById('uRole').value; const p=document.getElementById('uPwd').value; u.role=r; if(p) u.pwd=p; save(state); renderAdmin(); }); document.getElementById('cancelUser').addEventListener('click', ()=>renderAdmin()); }
+
+    function renderCreateUser(){ const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Create User</h2>
+      <div class="form-row"><input id="cuName" class="input" placeholder="Full name" /><input id="cuEmail" class="input" placeholder="email" /></div>
+      <div class="form-row"><select id="cuRole"><option value="student">student</option><option value="instructor">instructor</option><option value="admin">admin</option></select><input id="cuPwd" class="input" placeholder="Password" /></div>
+      <div style="margin-top:8px"><button class="btn" id="createUserBtn">Create</button><button class="secondary" id="cancelCreateUser">Cancel</button></div>
+    `; document.getElementById('createUserBtn').addEventListener('click', ()=>{ const n=document.getElementById('cuName').value.trim(); const e=document.getElementById('cuEmail').value.trim(); const r=document.getElementById('cuRole').value; const p=document.getElementById('cuPwd').value; if(!n||!e||!p) return alert('name,email,password required'); state.users.push({id:uid('u'),name:n,email:e,role:r,pwd:p}); addNotification(`User created: ${n}`); save(state); renderAdmin(); }); document.getElementById('cancelCreateUser').addEventListener('click', ()=>renderAdmin()); }
+
+    // --- Sign in view ---
+    function renderSignIn(){ const el=document.getElementById('view'); el.innerHTML = `
+      <h2>Sign In</h2>
+      <div class="card"><div class="form-row"><input id="siEmail" class="input" placeholder="email" /><input id="siPwd" class="input" placeholder="password" type="password" /></div>
+      <div style="margin-top:8px"><button class="btn" id="doSign">Sign In</button></div>
+      <div class="muted" style="margin-top:8px">Demo accounts: admin@uni.edu/admin123, dr.a@uni.edu/inst123, s1@uni.edu/stud123</div>
+      </div>
+    `; document.getElementById('doSign').addEventListener('click', ()=>{ const e=document.getElementById('siEmail').value.trim(); const p=document.getElementById('siPwd').value; if(!signIn(e,p)) return alert('invalid credentials'); renderView('dashboard'); }); }
+
+    // --- initial bootstrap ---
+    function bootstrap(){ updateUI(state); renderView('dashboard'); }
+    bootstrap();
+
+    // expose save for console debugging
+    window._uni = {state, save, load, seedDemo};
+  </script>
+    </body>
+</html>
